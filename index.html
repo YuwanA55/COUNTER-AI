@@ -3,270 +3,551 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Penghitung Angka Interaktif</title>
-    <!-- Memuat Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Memuat font Inter dari Google Fonts -->
+    <title>Penghitung Angka & Daftar Tahun Estetik</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                     },
-                    colors: {
-                        pastelPink: '#FBCFE8',
-                        pastelLavender: '#DDD6FE',
-                    }
-                }
+                },
+            },
+        };
+    </script>
+
+    <style>
+        /* Animasi pop halus untuk angka penghitung */
+        @keyframes popScale {
+            0% {
+                transform: scale(1);
+            }
+            40% {
+                transform: scale(1.14);
+            }
+            100% {
+                transform: scale(1);
             }
         }
-    </script>
-    <style>
-        /* Animasi halus untuk perubahan angka */
-        @keyframes popUp {
-            0% { transform: scale(1); }
-            45% { transform: scale(1.14) translateY(-4px); }
-            100% { transform: scale(1) translateY(0); }
+
+        .animate-pop {
+            animation: popScale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        @keyframes popDown {
-            0% { transform: scale(1); }
-            45% { transform: scale(0.88) translateY(4px); }
-            100% { transform: scale(1) translateY(0); }
+        /* Animasi muncul halus untuk badge tahun */
+        @keyframes badgeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(6px) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
-        @keyframes resetPulse {
-            0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(0.92); opacity: 0.6; }
-            100% { transform: scale(1); opacity: 1; }
+        .animate-badge-in {
+            animation: badgeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        .animate-pop-up {
-            animation: popUp 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+        /* Custom scrollbar tipis bernuansa pastel */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
         }
 
-        .animate-pop-down {
-            animation: popDown 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(243, 232, 255, 0.45);
+            border-radius: 9999px;
         }
 
-        .animate-reset {
-            animation: resetPulse 0.28s ease-out;
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #f472b6 0%, #c084fc 100%);
+            border-radius: 9999px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ec4899 0%, #a855f7 100%);
+        }
+
+        /* Hilangkan panah bawaan input number agar tampilan lebih bersih */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
         }
     </style>
 </head>
-<body class="min-h-screen font-sans antialiased text-slate-800 bg-gradient-to-br from-pink-100 via-purple-50 to-indigo-100 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden selection:bg-pink-200 selection:text-purple-900">
+<body class="min-h-screen font-sans antialiased text-slate-800 bg-gradient-to-br from-pink-100 via-fuchsia-50 to-purple-200 flex items-center justify-center p-4 sm:p-6 md:p-10 relative overflow-x-hidden">
 
-    <!-- Dekorasi latar belakang pastel lembut untuk memperkuat efek glassmorphism -->
-    <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-pink-300/40 blur-3xl"></div>
-        <div class="absolute -bottom-24 -right-24 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-purple-300/40 blur-3xl"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-fuchsia-200/30 blur-3xl"></div>
+    <!-- Dekorasi latar belakang pastel lembut -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+        <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-pink-300/35 blur-3xl"></div>
+        <div class="absolute -bottom-24 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-purple-300/40 blur-3xl"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-fuchsia-200/30 blur-3xl"></div>
     </div>
 
-    <!-- Kontainer Utama -->
-    <main class="relative z-10 w-full max-w-md">
-        <!-- Kartu Glassmorphism -->
-        <section class="bg-white/65 backdrop-blur-xl border border-white/80 shadow-[0_20px_50px_rgba(168,85,247,0.12)] rounded-3xl p-6 sm:p-8 transition-all duration-300">
+    <!-- Kontainer Utama: 2 Card Berdampingan di Desktop/Tablet, Menumpuk di HP -->
+    <main class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+
+        <!-- ========================================================= -->
+        <!-- CARD 1: PENGHITUNG ANGKA                                  -->
+        <!-- ========================================================= -->
+        <section class="flex flex-col justify-between bg-white/65 backdrop-blur-xl border border-white/80 rounded-[24px] shadow-[0_20px_50px_rgba(168,85,247,0.12)] p-6 sm:p-8 transition-all duration-300">
             
-            <!-- Header Aplikasi -->
+            <!-- Header Card 1 -->
             <header class="text-center mb-6">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-gradient-to-r from-pink-100 to-purple-100 text-purple-700 border border-purple-200/60 shadow-sm">
                     <span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>
-                    Penghitung Interaktif
+                    Interaktif
                 </span>
-                <h1 class="mt-3 text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">
+                <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
                     Penghitung Angka
                 </h1>
+                <p class="mt-1 text-sm text-slate-500">
+                    Tambah atau kurangi angka dengan satu klik atau keyboard.
+                </p>
             </header>
 
-            <!-- Tampilan Angka Utama -->
-            <div class="my-8 py-8 px-4 rounded-2xl bg-gradient-to-b from-white/80 to-purple-50/50 border border-white/90 shadow-inner flex flex-col items-center justify-center">
-                <div 
-                    id="counter-display" 
-                    aria-live="polite" 
-                    class="text-7xl sm:text-8xl font-extrabold tabular-nums tracking-tight bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 bg-clip-text text-transparent select-none transition-colors duration-200"
+            <!-- Tampilan Angka Besar -->
+            <div class="my-4 flex flex-col items-center justify-center py-8 px-4 rounded-3xl bg-gradient-to-b from-white/85 to-purple-50/50 border border-white/90 shadow-inner">
+                <span class="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">
+                    Nilai Saat Ini
+                </span>
+                <div
+                    id="counter-display"
+                    class="text-6xl sm:text-7xl font-extrabold tabular-nums bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-600 bg-clip-text text-transparent select-none leading-none py-1"
+                    aria-live="polite"
                 >
                     0
                 </div>
-                <p id="status-text" class="mt-2 text-xs font-medium text-slate-400 transition-opacity duration-200">
-                    Mulai menghitung
-                </p>
             </div>
 
-            <!-- Tombol Kontrol Utama (- dan +) -->
-            <div class="grid grid-cols-2 gap-4 mb-4">
-                <!-- Tombol Kurang (-) -->
-                <button 
-                    id="btn-decrement" 
-                    type="button"
-                    aria-label="Kurangi 1"
-                    class="group flex items-center justify-center gap-2 py-4 px-5 rounded-2xl bg-gradient-to-br from-pink-100 to-rose-100 hover:from-pink-200 hover:to-rose-200 active:scale-95 text-rose-600 border border-pink-200/80 shadow-sm hover:shadow-md transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:ring-offset-2"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 transition-transform duration-150 group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
-                    </svg>
-                    <span class="font-semibold text-base sm:text-lg">Kurang</span>
-                </button>
+            <!-- Tombol Aksi Card 1 -->
+            <div class="mt-6 space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Tombol Kurang (-1) -->
+                    <button
+                        id="btn-decrement"
+                        type="button"
+                        class="group flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white/90 hover:bg-pink-50 active:scale-[0.97] text-pink-600 font-semibold text-base border border-pink-200/80 shadow-sm hover:shadow-md transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform duration-150 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+                        </svg>
+                        <span>Kurang (-)</span>
+                    </button>
 
-                <!-- Tombol Tambah (+) -->
-                <button 
-                    id="btn-increment" 
-                    type="button"
-                    aria-label="Tambah 1"
-                    class="group flex items-center justify-center gap-2 py-4 px-5 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 active:scale-95 text-white shadow-md shadow-purple-200 hover:shadow-lg hover:shadow-purple-300/60 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 transition-transform duration-150 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                    <span class="font-semibold text-base sm:text-lg">Tambah</span>
-                </button>
-            </div>
-
-            <!-- Tombol Reset -->
-            <button 
-                id="btn-reset" 
-                type="button"
-                aria-label="Reset angka ke 0"
-                class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white/70 hover:bg-white active:scale-[0.98] text-slate-600 hover:text-purple-700 border border-purple-100 shadow-sm transition-all duration-150 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-purple-300 focus:ring-offset-2"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                Reset ke 0
-            </button>
-
-            <!-- Keterangan Shortcut Keyboard -->
-            <footer class="mt-6 pt-5 border-t border-purple-100/80">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 text-center mb-3">
-                    Pintasan Keyboard
-                </p>
-                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs text-slate-500">
-                    <span class="inline-flex items-center gap-1.5 bg-white/70 px-2.5 py-1 rounded-lg border border-purple-100/80">
-                        <kbd class="px-1.5 py-0.5 text-[11px] font-bold text-purple-700 bg-purple-100/80 rounded">↑</kbd>
-                        <span>/</span>
-                        <kbd class="px-1.5 py-0.5 text-[11px] font-bold text-purple-700 bg-purple-100/80 rounded">+</kbd>
-                        <span>Tambah</span>
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 bg-white/70 px-2.5 py-1 rounded-lg border border-pink-100/80">
-                        <kbd class="px-1.5 py-0.5 text-[11px] font-bold text-pink-700 bg-pink-100/80 rounded">↓</kbd>
-                        <span>/</span>
-                        <kbd class="px-1.5 py-0.5 text-[11px] font-bold text-pink-700 bg-pink-100/80 rounded">-</kbd>
-                        <span>Kurang</span>
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 bg-white/70 px-2.5 py-1 rounded-lg border border-slate-200/80">
-                        <kbd class="px-1.5 py-0.5 text-[11px] font-bold text-slate-700 bg-slate-100 rounded">R</kbd>
-                        <span>Reset</span>
-                    </span>
+                    <!-- Tombol Tambah (+1) -->
+                    <button
+                        id="btn-increment"
+                        type="button"
+                        class="group flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 active:scale-[0.97] text-white font-semibold text-base shadow-md shadow-pink-200/80 hover:shadow-lg hover:shadow-purple-300/60 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform duration-150 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Tambah (+)</span>
+                    </button>
                 </div>
+
+                <!-- Tombol Reset ke 0 -->
+                <button
+                    id="btn-reset-counter"
+                    type="button"
+                    class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-purple-50/80 hover:bg-purple-100/80 active:scale-[0.98] text-purple-700 font-semibold text-sm border border-purple-200/70 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:ring-offset-2"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>Reset ke 0</span>
+                </button>
+            </div>
+
+            <!-- Keterangan Pintasan Keyboard -->
+            <footer class="mt-6 pt-4 border-t border-purple-200/50 text-center">
+                <p class="text-xs text-slate-500 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+                    <span>
+                        <kbd class="px-1.5 py-0.5 text-[11px] font-semibold bg-white/90 text-purple-700 border border-purple-200 rounded-md shadow-sm">↑</kbd>
+                        /
+                        <kbd class="px-1.5 py-0.5 text-[11px] font-semibold bg-white/90 text-purple-700 border border-purple-200 rounded-md shadow-sm">+</kbd>
+                        Tambah
+                    </span>
+                    <span>
+                        <kbd class="px-1.5 py-0.5 text-[11px] font-semibold bg-white/90 text-pink-700 border border-pink-200 rounded-md shadow-sm">↓</kbd>
+                        /
+                        <kbd class="px-1.5 py-0.5 text-[11px] font-semibold bg-white/90 text-pink-700 border border-pink-200 rounded-md shadow-sm">-</kbd>
+                        Kurang
+                    </span>
+                    <span>
+                        <kbd class="px-1.5 py-0.5 text-[11px] font-semibold bg-white/90 text-slate-700 border border-slate-200 rounded-md shadow-sm">R</kbd>
+                        Reset
+                    </span>
+                </p>
             </footer>
         </section>
+
+        <!-- ========================================================= -->
+        <!-- CARD 2: DAFTAR TAHUN (INPUT MANUAL)                       -->
+        <!-- ========================================================= -->
+        <section class="flex flex-col justify-between bg-white/65 backdrop-blur-xl border border-white/80 rounded-[24px] shadow-[0_20px_50px_rgba(168,85,247,0.12)] p-6 sm:p-8 transition-all duration-300">
+            
+            <div class="flex flex-col flex-1">
+                <!-- Header Card 2 -->
+                <header class="text-center mb-6">
+                    <div class="inline-flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-gradient-to-r from-purple-100 to-pink-100 text-pink-700 border border-pink-200/60 shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+                            Input Manual
+                        </span>
+                        <span id="year-count-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-100/90 text-purple-700 border border-purple-200/70 shadow-sm">
+                            0 Tahun
+                        </span>
+                    </div>
+                    <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+                        Daftar Tahun
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Ketik tahun bebas secara manual lalu simpan ke daftar.
+                    </p>
+                </header>
+
+                <!-- Form Input Tahun Manual -->
+                <div class="space-y-3 mb-5">
+                    <div>
+                        <label for="year-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                            Masukkan Tahun (1 – 9999)
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input
+                                id="year-input"
+                                type="number"
+                                inputmode="numeric"
+                                min="1"
+                                max="9999"
+                                placeholder="Ketik tahun, misal 1998"
+                                autocomplete="off"
+                                class="flex-1 w-full px-4 py-3 rounded-2xl bg-white/85 border border-purple-200/80 text-slate-800 font-semibold text-base placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-150"
+                            />
+                            <button
+                                id="btn-add-year"
+                                type="button"
+                                class="group shrink-0 flex items-center justify-center gap-1.5 py-3 px-5 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 active:scale-[0.97] text-white font-semibold text-sm sm:text-base shadow-md shadow-pink-200/80 hover:shadow-lg hover:shadow-purple-300/60 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform duration-150 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                <span>Tambah Tahun</span>
+                            </button>
+                        </div>
+
+                        <!-- Pesan Validasi -->
+                        <p id="year-error-msg" class="hidden mt-2 text-xs font-medium text-rose-500 flex items-center gap-1.5" role="alert">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span id="year-error-text">Masukkan angka tahun yang valid (1–9999).</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kontainer Daftar Tahun (Scrollable) -->
+                <div
+                    id="year-list-container"
+                    class="custom-scrollbar flex-1 min-h-[170px] max-h-[230px] overflow-y-auto p-4 rounded-2xl bg-gradient-to-b from-white/85 to-pink-50/40 border border-white/90 shadow-inner mb-4"
+                >
+                    <!-- Placeholder Saat Kosong -->
+                    <div id="year-empty-state" class="h-full min-h-[136px] flex flex-col items-center justify-center text-center px-3">
+                        <div class="w-11 h-11 rounded-full bg-purple-100/80 text-purple-400 flex items-center justify-center mb-2.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-500">Belum ada daftar tahun.</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Ketik tahun di atas lalu tekan Enter atau klik Tambah.</p>
+                    </div>
+
+                    <!-- Grid Badge Tahun -->
+                    <div id="year-badges-grid" class="hidden flex flex-wrap gap-2 content-start"></div>
+                </div>
+            </div>
+
+            <!-- Tombol Reset Daftar -->
+            <button
+                id="btn-reset-years"
+                type="button"
+                class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-pink-50/90 hover:bg-pink-100/90 active:scale-[0.98] text-pink-700 font-semibold text-sm border border-pink-200/80 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-pink-300 focus:ring-offset-2"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span>Reset Daftar</span>
+            </button>
+        </section>
+
     </main>
 
-    <!-- Logika JavaScript Aplikasi -->
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIKA APLIKASI                                -->
+    <!-- ========================================================= -->
     <script>
-        (function () {
+        // ---------------------------------------------------------
+        // 1. LOGIKA CARD 1: PENGHITUNG ANGKA
+        // ---------------------------------------------------------
+        (function initCounter() {
             'use strict';
 
-            // State utama penghitung
             let count = 0;
 
-            // Referensi elemen DOM
-            const displayEl = document.getElementById('counter-display');
-            const statusEl = document.getElementById('status-text');
+            const counterDisplay = document.getElementById('counter-display');
             const btnIncrement = document.getElementById('btn-increment');
             const btnDecrement = document.getElementById('btn-decrement');
-            const btnReset = document.getElementById('btn-reset');
+            const btnResetCounter = document.getElementById('btn-reset-counter');
 
             /**
-             * Memicu animasi ulang pada tampilan angka agar selalu halus
-             * @param {string} animationClass - Nama kelas animasi CSS
+             * Memperbarui tampilan angka dengan animasi scale/pop halus
              */
-            function triggerAnimation(animationClass) {
-                displayEl.classList.remove('animate-pop-up', 'animate-pop-down', 'animate-reset');
-                // Memaksa reflow agar animasi dapat diputar kembali secara instan
-                void displayEl.offsetWidth;
-                displayEl.classList.add(animationClass);
+            function updateCounterDisplay() {
+                counterDisplay.textContent = count;
+
+                // Restart animasi pop agar selalu berjalan setiap perubahan nilai
+                counterDisplay.classList.remove('animate-pop');
+                void counterDisplay.offsetWidth; // Memicu reflow
+                counterDisplay.classList.add('animate-pop');
             }
 
-            /**
-             * Memberikan efek tekan singkat pada tombol saat dipicu via keyboard
-             * @param {HTMLElement} button - Elemen tombol target
-             */
-            function flashButton(button) {
-                button.classList.add('scale-95', 'ring-2', 'ring-purple-300');
-                setTimeout(() => {
-                    button.classList.remove('scale-95', 'ring-2', 'ring-purple-300');
-                }, 140);
-            }
-
-            /**
-             * Memperbarui tampilan angka dan teks status di layar
-             * @param {string} actionType - 'inc' | 'dec' | 'reset'
-             */
-            function updateDisplay(actionType) {
-                try {
-                    displayEl.textContent = count;
-
-                    if (actionType === 'inc') {
-                        triggerAnimation('animate-pop-up');
-                        statusEl.textContent = 'Ditambah 1';
-                    } else if (actionType === 'dec') {
-                        triggerAnimation('animate-pop-down');
-                        statusEl.textContent = 'Dikurangi 1';
-                    } else if (actionType === 'reset') {
-                        triggerAnimation('animate-reset');
-                        statusEl.textContent = 'Angka dikembalikan ke 0';
-                    }
-                } catch (error) {
-                    console.error('Gagal memperbarui tampilan angka:', error);
-                }
-            }
-
-            // Fungsi aksi tombol
             function increment() {
                 count += 1;
-                updateDisplay('inc');
+                updateCounterDisplay();
             }
 
             function decrement() {
                 count -= 1;
-                updateDisplay('dec');
+                updateCounterDisplay();
             }
 
-            function reset() {
-                count = 0;
-                updateDisplay('reset');
+            function resetCounter() {
+                if (count !== 0) {
+                    count = 0;
+                    updateCounterDisplay();
+                }
             }
 
-            // Event Listener klik tombol
+            // Event Listener Tombol
             btnIncrement.addEventListener('click', increment);
             btnDecrement.addEventListener('click', decrement);
-            btnReset.addEventListener('click', reset);
+            btnResetCounter.addEventListener('click', resetCounter);
 
-            // Event Listener pintasan keyboard
+            // Event Listener Pintasan Keyboard
             document.addEventListener('keydown', function (event) {
-                // Abaikan jika pengguna sedang mengetik di elemen input/textarea
-                const tag = event.target.tagName.toLowerCase();
-                if (tag === 'input' || tag === 'textarea') return;
+                try {
+                    // Nonaktifkan pintasan jika pengguna sedang fokus di kolom input/textarea
+                    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+                    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+                        return;
+                    }
 
-                if (event.key === 'ArrowUp' || event.key === '+' || event.key === '=') {
-                    event.preventDefault();
-                    increment();
-                    flashButton(btnIncrement);
-                } else if (event.key === 'ArrowDown' || event.key === '-' || event.key === '_') {
-                    event.preventDefault();
-                    decrement();
-                    flashButton(btnDecrement);
-                } else if (event.key === 'r' || event.key === 'R') {
-                    event.preventDefault();
-                    reset();
-                    flashButton(btnReset);
+                    if (event.key === 'ArrowUp' || event.key === '+') {
+                        event.preventDefault();
+                        increment();
+                    } else if (event.key === 'ArrowDown' || event.key === '-') {
+                        event.preventDefault();
+                        decrement();
+                    } else if (event.key === 'r' || event.key === 'R') {
+                        event.preventDefault();
+                        resetCounter();
+                    }
+                } catch (error) {
+                    console.error('Kesalahan pintasan keyboard:', error);
                 }
             });
+        })();
+
+        // ---------------------------------------------------------
+        // 2. LOGIKA CARD 2: DAFTAR TAHUN (INPUT MANUAL)
+        // ---------------------------------------------------------
+        (function initYearList() {
+            'use strict';
+
+            // Menyimpan daftar objek tahun dengan ID unik agar penghapusan per-item akurat
+            let years = [];
+            let nextId = 1;
+
+            const yearInput = document.getElementById('year-input');
+            const btnAddYear = document.getElementById('btn-add-year');
+            const btnResetYears = document.getElementById('btn-reset-years');
+            const yearErrorMsg = document.getElementById('year-error-msg');
+            const yearErrorText = document.getElementById('year-error-text');
+            const yearCountBadge = document.getElementById('year-count-badge');
+            const yearEmptyState = document.getElementById('year-empty-state');
+            const yearBadgesGrid = document.getElementById('year-badges-grid');
+            const yearListContainer = document.getElementById('year-list-container');
+
+            /**
+             * Menampilkan pesan validasi ramah
+             */
+            function showError(message) {
+                yearErrorText.textContent = message;
+                yearErrorMsg.classList.remove('hidden');
+            }
+
+            /**
+             * Menyembunyikan pesan validasi
+             */
+            function hideError() {
+                yearErrorMsg.classList.add('hidden');
+            }
+
+            /**
+             * Memperbarui badge penghitung jumlah tahun & status kosong
+             */
+            function updateSummaryUI() {
+                yearCountBadge.textContent = `${years.length} Tahun`;
+
+                if (years.length === 0) {
+                    yearEmptyState.classList.remove('hidden');
+                    yearBadgesGrid.classList.add('hidden');
+                } else {
+                    yearEmptyState.classList.add('hidden');
+                    yearBadgesGrid.classList.remove('hidden');
+                }
+            }
+
+            /**
+             * Menghapus satu tahun tertentu berdasarkan ID
+             */
+            function removeYear(id, badgeElement) {
+                years = years.filter(function (item) {
+                    return item.id !== id;
+                });
+
+                if (badgeElement && badgeElement.parentNode) {
+                    badgeElement.remove();
+                }
+
+                updateSummaryUI();
+            }
+
+            /**
+             * Membuat elemen badge/pill pastel dengan tombol hapus (×)
+             */
+            function createYearBadge(item) {
+                const badge = document.createElement('span');
+                badge.className = 'animate-badge-in inline-flex items-center gap-1.5 pl-3.5 pr-2 py-1.5 rounded-full text-sm font-semibold tabular-nums bg-gradient-to-r from-pink-100/95 to-purple-100/95 text-purple-800 border border-purple-200/80 shadow-sm';
+
+                const yearLabel = document.createElement('span');
+                yearLabel.textContent = item.value;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.setAttribute('aria-label', `Hapus tahun ${item.value}`);
+                removeBtn.title = `Hapus tahun ${item.value}`;
+                removeBtn.className = 'w-5 h-5 rounded-full inline-flex items-center justify-center text-purple-500 hover:text-rose-600 hover:bg-white/80 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-pink-400';
+                removeBtn.innerHTML = '&times;';
+
+                removeBtn.addEventListener('click', function () {
+                    removeYear(item.id, badge);
+                });
+
+                badge.appendChild(yearLabel);
+                badge.appendChild(removeBtn);
+
+                return badge;
+            }
+
+            /**
+             * Menambahkan tahun dari input manual ke daftar
+             */
+            function addYear() {
+                try {
+                    hideError();
+
+                    const rawValue = yearInput.value.trim();
+
+                    // Validasi input kosong
+                    if (rawValue === '') {
+                        showError('Kolom tahun masih kosong. Silakan ketik tahun terlebih dahulu.');
+                        yearInput.focus();
+                        return;
+                    }
+
+                    // Pastikan hanya angka bulat positif
+                    if (!/^\d+$/.test(rawValue)) {
+                        showError('Masukkan hanya angka tahun yang valid (contoh: 1998).');
+                        yearInput.focus();
+                        return;
+                    }
+
+                    const parsedYear = parseInt(rawValue, 10);
+
+                    // Validasi rentang tahun 1 - 9999
+                    if (isNaN(parsedYear) || parsedYear < 1 || parsedYear > 9999) {
+                        showError('Tahun harus berada di antara 1 sampai 9999.');
+                        yearInput.focus();
+                        return;
+                    }
+
+                    const newItem = {
+                        id: nextId++,
+                        value: parsedYear,
+                    };
+
+                    years.push(newItem);
+
+                    const badgeEl = createYearBadge(newItem);
+                    yearBadgesGrid.appendChild(badgeEl);
+
+                    updateSummaryUI();
+
+                    // Scroll otomatis ke bawah agar item terbaru langsung terlihat
+                    yearListContainer.scrollTop = yearListContainer.scrollHeight;
+
+                    // Kosongkan input dan fokus kembali untuk kenyamanan mengetik
+                    yearInput.value = '';
+                    yearInput.focus();
+                } catch (error) {
+                    console.error('Gagal menambahkan tahun:', error);
+                    showError('Terjadi kesalahan saat menambahkan tahun.');
+                }
+            }
+
+            /**
+             * Menghapus seluruh daftar tahun sekaligus
+             */
+            function resetYears() {
+                years = [];
+                yearBadgesGrid.innerHTML = '';
+                hideError();
+                updateSummaryUI();
+                yearInput.value = '';
+                yearInput.focus();
+            }
+
+            // Event Listener Tombol & Input
+            btnAddYear.addEventListener('click', addYear);
+            btnResetYears.addEventListener('click', resetYears);
+
+            yearInput.addEventListener('input', hideError);
+
+            yearInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    addYear();
+                }
+            });
+
+            // Inisialisasi tampilan awal
+            updateSummaryUI();
         })();
     </script>
 </body>
